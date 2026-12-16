@@ -1,6 +1,6 @@
 import { db, auth } from "./firebase.js";
 import { MI_EQUIPO, JUGADORES, idPartido, cargarCalendario } from "./comun.js";
-import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 let calendario = null;
@@ -27,6 +27,8 @@ onAuthStateChanged(auth, async (usuario) => {
     botonEntrar.hidden = true;
     botonSalir.hidden = false;
     panel.hidden = false;
+    document.getElementById("panel-porras").hidden = false;
+    pintarPorras();
 
     if (calendario === null) {
       calendario = await cargarCalendario();
@@ -37,6 +39,7 @@ onAuthStateChanged(auth, async (usuario) => {
     botonEntrar.hidden = false;
     botonSalir.hidden = true;
     panel.hidden = true;
+    document.getElementById("panel-porras").hidden = true;
   }
 });
 // ---------- Elegir jornada ----------
@@ -237,5 +240,52 @@ function leerDetalles() {
   const mvp = document.getElementById("mvp").value || null;
 
   return { goles, tarjetas, jugaron, mvp };
-}  
+}
 
+// ---------- Borrar porras ----------
+
+// Los nombres de los fans los escribe la gente: así evitamos que metan HTML raro.
+function limpiar(texto) {
+  const div = document.createElement("div");
+  div.textContent = texto;
+  return div.innerHTML;
+}
+
+async function pintarPorras() {
+  const lista = document.getElementById("lista-porras-admin");
+  lista.innerHTML = "<li>Cargando...</li>";
+  const porras = [];
+  const consulta = await getDocs(collection(db, "pronosticos"));
+  consulta.forEach((d) => porras.push({ id: d.id, ...d.data() }));
+  porras.sort((a, b) => b.partido.localeCompare(a.partido, "es", { numeric: true }));
+
+  if (porras.length === 0) {
+    lista.innerHTML = "<li>No hay porras todavía.</li>";
+    return;
+  }
+  let html = "";
+  for (const porra of porras) {
+    const jornada = porra.partido.split(" ")[0];
+    const fan = porra.tipo === "fan" ? " (fan)" : "";
+    html += `
+      <li>
+        ${jornada} · <strong>${limpiar(porra.nombre)}</strong>${fan}: ${porra.golesNuestros}-${porra.golesRival}
+        <button type="button" class="quitar" data-id="${limpiar(porra.id)}">🗑️</button>
+      </li>`;
+  }
+  lista.innerHTML = html;
+}
+
+document.getElementById("lista-porras-admin").addEventListener("click", async (evento) => {
+  const boton = evento.target.closest(".quitar");
+  if (!boton) return;
+  const mensaje = document.getElementById("mensaje-porras");
+  if (!confirm("¿Borrar esta porra? No se puede deshacer.")) return;
+  try {
+    await deleteDoc(doc(db, "pronosticos", boton.dataset.id));
+    mensaje.textContent = "✅ Porra borrada.";
+    pintarPorras();
+  } catch (error) {
+    mensaje.textContent = `❌ No se pudo borrar: ${error.message}`;
+  }
+});

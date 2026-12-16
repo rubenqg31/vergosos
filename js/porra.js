@@ -143,9 +143,9 @@ async function mostrarPorra() {
 
   document.getElementById("marcador-porra").innerHTML = `
     <span class="equipo">VERGOSOS</span>
-    <input type="number" min="0" max="30" id="goles-nuestros" value="${mia.golesNuestros ?? ""}">
+    <input type="number" min="0" max="10" id="goles-nuestros" value="${mia.golesNuestros ?? ""}">
     <span>-</span>
-    <input type="number" min="0" max="30" id="goles-rival" value="${mia.golesRival ?? ""}">
+    <input type="number" min="0" max="10" id="goles-rival" value="${mia.golesRival ?? ""}">
     <span class="equipo">${rival}</span>`;
 
   let html = "";
@@ -216,6 +216,11 @@ document.getElementById("boton-guardar").addEventListener("click", async () => {
   }
   if (nuestros === "" || rival === "") {
     mensaje.textContent = "Pon el resultado en la pestaña Resultado.";
+    return;
+  }
+
+  if (Number(nuestros) > 10 || Number(rival) > 10) {
+    mensaje.textContent = "¿Qué haces, imbécil? 🙄 Máximo 10 goles por equipo.";
     return;
   }
 
