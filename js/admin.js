@@ -28,7 +28,11 @@ onAuthStateChanged(auth, async (usuario) => {
     botonSalir.hidden = false;
     panel.hidden = false;
     document.getElementById("panel-porras").hidden = false;
-    pintarPorras();
+    pintarPorras().catch((error) => {
+      document.getElementById("lista-porras-admin").innerHTML = error.code === "permission-denied"
+        ? "<li>❌ Firebase no deja leer las porras: faltan las reglas en Firestore → Reglas.</li>"
+        : `<li>❌ Error: ${error.message}</li>`;
+    });
 
     if (calendario === null) {
       calendario = await cargarCalendario();
