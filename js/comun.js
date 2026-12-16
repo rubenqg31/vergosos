@@ -45,3 +45,21 @@ export function juntarResultados(datos, resultados){
     }
   }
 }
+
+export function buscarProximoPartido (datos){
+  const ahora =new Date();
+  const futuros =[];
+  for (const jornada of datos.jornadas){
+    for(const partido of jornada.partidos){
+      const juegaVergosos = partido.local === MI_EQUIPO|| partido.visitante === MI_EQUIPO;
+      const fecha =new Date (partido.fechaHora);
+
+    if (juegaVergosos && fecha> ahora){
+      partido.jornada =jornada.jornada;
+      futuros.push(partido);
+    }
+    }
+  }
+  futuros.sort((a,b)=> new Date(a.fechaHora)-new Date (b.fechaHora));
+  return futuros [0];
+}
