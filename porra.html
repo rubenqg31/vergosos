@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+  <title>La Porra · Vergosos C.F.</title>
+  <link rel="stylesheet" href="css/estilos.css?v=5">
+  <link rel="icon" href="img/escudo.png">
+</head>
+<body>
+  <header>
+    <img src="img/escudo.png" alt="Escudo de Vergosos C.F." class="escudo" width="120" height="120">
+    <h1>La Porra</h1>
+    <p>Vergosos C.F.</p>
+  </header>
+
+  <main>
+    <a href="index.html" class="volver">← Volver</a>
+
+    <!-- Entrar y salir -->
+    <section class="tarjeta">
+      <p id="estado-sesion">Comprobando...</p>
+      <button id="boton-entrar" hidden>Entrar con Google</button>
+      <button id="boton-salir" hidden>Salir</button>
+    </section>
+
+    <!-- La primera vez: ¿quién eres? -->
+    <section id="zona-quien" class="tarjeta" hidden>
+      <h2>¿Quién eres?</h2>
+      <h3>Soy jugador</h3>
+      <p class="ayuda">Pulsa tu nombre. Quedará unido a tu cuenta y nadie más podrá usarlo.</p>
+      <div id="lista-huecos" class="huecos"></div>
+
+      <h3>Soy fan</h3>
+      <p class="ayuda">Escribe tu nombre para que sepamos quién eres.</p>
+      <div class="fila-fan">
+        <input type="text" id="nombre-fan" maxlength="25" placeholder="Tu nombre">
+        <button id="boton-fan">Entrar como fan</button>
+      </div>
+      <p id="mensaje-quien"></p>
+    </section>
+
+    <!-- Tu porra para el próximo partido -->
+    <section id="zona-porra" class="tarjeta" hidden>
+      <h2 id="titulo-partido">Próximo partido</h2>
+      <p id="cierre" class="ayuda"></p>
+
+      <div class="pestanas">
+        <button type="button" class="pestana activa" data-pestana="resultado">Resultado</button>
+        <button type="button" class="pestana" data-pestana="jugadores">Goles y asistencias</button>
+      </div>
+
+      <div id="pestana-resultado">
+        <div id="marcador-porra" class="fila-resultado nuestro"></div>
+      </div>
+
+      <div id="pestana-jugadores" hidden>
+        <p class="ayuda">⚽ = goles · 🅰️ = asistencias. Deja a 0 los que no creas que marquen.</p>
+        <div id="lista-contadores"></div>
+      </div>
+
+      <button id="boton-guardar">Guardar mi porra</button>
+      <p id="mensaje"></p>
+    </section>
+
+    <!-- Porras de todos para el próximo partido -->
+    <section class="tarjeta">
+      <h2>Porras del próximo partido</h2>
+      <ul id="lista-porras" class="lista-porras"><li>Cargando...</li></ul>
+    </section>
+
+    <!-- Clasificación -->
+    <section class="tarjeta">
+      <h2>Clasificación</h2>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr><th>#</th><th class="nombre">Nombre</th><th>PJ</th><th>🎯</th><th>Pts</th></tr>
+          </thead>
+          <tbody id="tabla-porra"><tr><td colspan="5">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="ayuda">PJ = porras con resultado · 🎯 = resultados exactos<br>
+        Puntos: exacto 5 · solo ganador o empate 2 · cada gol acertado 2 · cada asistencia acertada 1</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/porra.js"></script>
+</body>
+</html>

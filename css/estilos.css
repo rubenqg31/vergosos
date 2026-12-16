@@ -382,3 +382,22 @@ tr.historial td { background: var(--color-suave); padding: 6px 8px; text-align: 
   font-size: 0.85em;
   text-decoration: none;
 }
+
+/* ---------- La porra ---------- */
+.ayuda { color: #777; font-size: 0.9em; }
+.huecos { display: flex; flex-wrap: wrap; gap: 8px; }
+.hueco { margin: 0; }
+.hueco:disabled { background: #e4e0e8; color: #888; cursor: default; }
+.fila-fan { display: flex; gap: 8px; flex-wrap: wrap; }
+.fila-fan input { flex: 1; min-width: 140px; padding: 8px; }
+.fan { font-size: 0.75em; background: #e4e0e8; color: #6b6472; padding: 1px 6px; border-radius: 4px; }
+.pestanas { display: flex; gap: 6px; margin: 12px 0; }
+.pestana { flex: 1; margin: 0; background: #e4e0e8; color: #333; }
+.pestana.activa { background: var(--color-principal); color: white; }
+.fila-contador { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; }
+.fila-contador .nombre { flex: 1; min-width: 0; }
+.contador { display: flex; align-items: center; gap: 4px; }
+.contador button { margin: 0; padding: 2px 10px; }
+.contador .valor { min-width: 1.4em; text-align: center; font-weight: bold; }
+.lista-porras { list-style: none; padding: 0; }
+.lista-porras li { padding: 6px 0; border-bottom: 1px solid #eee; }

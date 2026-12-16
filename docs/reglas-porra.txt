@@ -1,0 +1,38 @@
+Reglas de Firestore con la porra.
+Pega esto en Firebase -> Firestore -> Reglas, DENTRO de
+  match /databases/{database}/documents { ... }
+debajo de tu bloque de "resultados" (ese no lo toques, lleva tu UID).
+
+    // Quién es quién: una ficha por cuenta de Google. No se puede cambiar.
+    match /porristas/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["tipo", "nombre"])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 25
+        && (request.resource.data.tipo == "fan"
+            || (request.resource.data.tipo == "jugador"
+                && getAfter(/databases/$(database)/documents/huecos/$(request.resource.data.nombre)).data.uid == uid));
+    }
+
+    // Huecos de jugador: cada nombre solo lo puede coger una cuenta.
+    match /huecos/{nombre} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.tipo == "jugador"
+        && getAfter(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.nombre == nombre;
+    }
+
+    // Las porras: todos las ven, cada uno solo toca la suya,
+    // y se cierran cuando el partido ya tiene resultado.
+    match /pronosticos/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.partido + " | " + request.auth.uid
+        && request.resource.data.nombre == get(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.nombre
+        && request.resource.data.tipo == get(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.tipo
+        && !exists(/databases/$(database)/documents/resultados/$(request.resource.data.partido));
+    }
