@@ -370,3 +370,15 @@ tr.historial td { background: var(--color-suave); padding: 6px 8px; text-align: 
 .peque .res { padding: 1px 6px; border-radius: 4px; color: white; font-weight: bold; }
 .peque .j { color: var(--color-principal); font-weight: bold; }
 .peque .lc { color: #888; }
+
+/* Pie de página con el acceso al panel de admin */
+.pie {
+  text-align: center;
+  padding: 24px 0 32px;
+}
+
+.enlace-admin {
+  color: #888;
+  font-size: 0.85em;
+  text-decoration: none;
+}
