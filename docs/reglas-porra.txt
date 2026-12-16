@@ -34,6 +34,8 @@ debajo de tu bloque de "resultados" (ese no lo toques, lleva tu UID).
         && id == request.resource.data.partido + " | " + request.auth.uid
         && request.resource.data.nombre == get(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.nombre
         && request.resource.data.tipo == get(/databases/$(database)/documents/porristas/$(request.auth.uid)).data.tipo
+        && request.resource.data.golesNuestros is int && request.resource.data.golesNuestros <= 10
+        && request.resource.data.golesRival is int && request.resource.data.golesRival <= 10
         && !exists(/databases/$(database)/documents/resultados/$(request.resource.data.partido));
       // Solo tú (el admin) puedes borrar porras. Pon tu UID, el mismo que en "resultados".
       allow delete: if request.auth != null && request.auth.uid == "TU_UID";
