@@ -31,6 +31,17 @@ function idPorra(partidoId, uid) {
   return `${partidoId} | ${uid}`;
 }
 
+// Si Firebase no deja leer, lo decimos claro en vez de quedarnos en "Cargando...".
+function errorFirebase(error) {
+  console.error(error);
+  const texto = error.code === "permission-denied"
+    ? "❌ Firebase no deja leer la porra: faltan las reglas en Firestore → Reglas."
+    : `❌ Error al cargar: ${error.message}`;
+  document.getElementById("lista-porras").innerHTML = `<li>${texto}</li>`;
+  document.getElementById("tabla-porra").innerHTML = `<tr><td colspan="5">${texto}</td></tr>`;
+  document.getElementById("estado-sesion").textContent = texto;
+}
+
 // ---------- Entrar y salir ----------
 
 document.getElementById("boton-entrar").addEventListener("click", () => {
@@ -58,6 +69,15 @@ onAuthStateChanged(auth, async (cuenta) => {
   }
 
   estado.textContent = "Cargando...";
+  try {
+    await cargarQuienEres(cuenta);
+  } catch (error) {
+    errorFirebase(error);
+  }
+});
+
+async function cargarQuienEres(cuenta) {
+  const estado = document.getElementById("estado-sesion");
   await esperarCalendario();
 
   // ¿Ya sabemos quién es esta cuenta?
@@ -68,9 +88,9 @@ onAuthStateChanged(auth, async (cuenta) => {
     mostrarPorra();
   } else {
     estado.textContent = `Hola, ${cuenta.displayName}. Antes de nada, dinos quién eres.`;
-    mostrarQuienEres();
+    await mostrarQuienEres();
   }
-});
+}
 
 // ---------- La primera vez: ¿quién eres? ----------
 
@@ -248,7 +268,7 @@ document.getElementById("boton-guardar").addEventListener("click", async () => {
       asistencias
     });
     mensaje.textContent = "✅ ¡Porra guardada! Puedes cambiarla hasta que empiece el partido.";
-    pintarTodo();
+    pintarTodo().catch(errorFirebase);
   } catch (error) {
     mensaje.textContent = `❌ No se pudo guardar: ${error.message}`;
   }
@@ -356,4 +376,4 @@ function esperarCalendario() {
   return calendarioListo;
 }
 
-esperarCalendario().then(pintarTodo);
+esperarCalendario().then(pintarTodo).catch(errorFirebase);
