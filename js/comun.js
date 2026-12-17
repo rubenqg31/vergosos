@@ -2,6 +2,8 @@
 import { db } from "./firebase.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 export const MI_EQUIPO = "VERGOSOS C.F";
+// Tu cuenta de Google (la misma que en las reglas de Firebase).
+export const ADMIN_UID = "Qlq1OX24zgbJNILKyNl3C7Nfxka2";
 export const JUGADORES = [ "Rubén", 
                           "Varopa" , 
                           "Alex Inés", 

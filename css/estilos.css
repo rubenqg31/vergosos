@@ -401,3 +401,6 @@ tr.historial td { background: var(--color-suave); padding: 6px 8px; text-align: 
 .contador .valor { min-width: 1.4em; text-align: center; font-weight: bold; }
 .lista-porras { list-style: none; padding: 0; }
 .lista-porras li { padding: 6px 0; border-bottom: 1px solid #eee; }
+
+/* Que "hidden" oculte siempre, aunque el elemento tenga display: flex */
+[hidden] { display: none !important; }

@@ -1,6 +1,6 @@
 import { db, auth } from "./firebase.js";
-import { MI_EQUIPO, JUGADORES, idPartido, cargarCalendario, cargarResultados, buscarProximoPartido } from "./comun.js";
-import { doc, getDoc, setDoc, collection, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { MI_EQUIPO, ADMIN_UID, JUGADORES, idPartido, cargarCalendario, cargarResultados, buscarProximoPartido } from "./comun.js?v=7";
+import { doc, getDoc, setDoc, updateDoc, collection, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Puntos de la porra
@@ -62,6 +62,8 @@ onAuthStateChanged(auth, async (cuenta) => {
   document.getElementById("boton-salir").hidden = cuenta === null;
   document.getElementById("zona-quien").hidden = true;
   document.getElementById("zona-porra").hidden = true;
+  document.getElementById("zona-nombre").hidden = true;
+  document.getElementById("zona-reinicio").hidden = !cuenta || cuenta.uid !== ADMIN_UID;
 
   if (!cuenta) {
     estado.textContent = "Entra con tu cuenta de Google para hacer tu porra.";
@@ -84,13 +86,55 @@ async function cargarQuienEres(cuenta) {
   const ficha = await getDoc(doc(db, "porristas", cuenta.uid));
   if (ficha.exists()) {
     yo = ficha.data();
-    estado.innerHTML = `Hola, ${etiqueta(yo)}`;
+    mostrarSaludo();
     mostrarPorra();
   } else {
     estado.textContent = `Hola, ${cuenta.displayName}. Antes de nada, dinos quién eres.`;
     await mostrarQuienEres();
   }
 }
+
+// ---------- Saludo y cambiar nombre (solo fans) ----------
+
+function mostrarSaludo() {
+  document.getElementById("estado-sesion").innerHTML = `Hola, ${etiqueta(yo)}`;
+  const esFan = yo.tipo === "fan";
+  document.getElementById("zona-nombre").hidden = !esFan;
+  if (esFan) document.getElementById("nuevo-nombre").value = yo.nombre;
+}
+
+document.getElementById("boton-nombre").addEventListener("click", async () => {
+  const mensaje = document.getElementById("mensaje-nombre");
+  const nombre = document.getElementById("nuevo-nombre").value.trim();
+  if (nombre === "") {
+    mensaje.textContent = "Escribe un nombre.";
+    return;
+  }
+  try {
+    await updateDoc(doc(db, "porristas", usuario.uid), { nombre });
+    yo.nombre = nombre;
+    mostrarSaludo();
+    mensaje.textContent = "✅ Nombre cambiado.";
+    pintarTodo().catch(errorFirebase);
+  } catch (error) {
+    mensaje.textContent = `❌ No se pudo cambiar: ${error.message}`;
+  }
+});
+
+// ---------- Reiniciar clasificación (solo admin) ----------
+// No borra ninguna porra: guarda la fecha del reinicio y desde entonces solo cuentan los partidos nuevos.
+
+document.getElementById("boton-reiniciar").addEventListener("click", async () => {
+  const mensaje = document.getElementById("mensaje-reinicio");
+  if (!confirm("¿Reiniciar la clasificación? Todos empiezan de 0 desde hoy.")) return;
+  try {
+    await setDoc(doc(db, "ajustes", "porra"), { reinicio: new Date().toISOString() });
+    mensaje.textContent = "✅ Clasificación reiniciada.";
+    pintarTodo().catch(errorFirebase);
+  } catch (error) {
+    mensaje.textContent = `❌ No se pudo reiniciar: ${error.message}`;
+  }
+});
 
 // ---------- La primera vez: ¿quién eres? ----------
 
@@ -139,7 +183,7 @@ async function guardarQuienEres(tipo, nombre) {
     await lote.commit();
     yo = { tipo, nombre };
     document.getElementById("zona-quien").hidden = true;
-    document.getElementById("estado-sesion").innerHTML = `Hola, ${etiqueta(yo)}`;
+    mostrarSaludo();
     mostrarPorra();
   } catch (error) {
     mensaje.textContent = "❌ No se pudo guardar. Puede que alguien haya cogido ese hueco: recarga la página.";
@@ -330,6 +374,17 @@ async function pintarTodo() {
   const consulta = await getDocs(collection(db, "pronosticos"));
   consulta.forEach((d) => porras.push(d.data()));
 
+  // El nombre se coge de la ficha de cada uno, así si un fan lo cambia se ve en todas sus porras.
+  const fichas = {};
+  const consultaFichas = await getDocs(collection(db, "porristas"));
+  consultaFichas.forEach((d) => { fichas[d.id] = d.data(); });
+  for (const porra of porras) {
+    if (fichas[porra.uid]) {
+      porra.nombre = fichas[porra.uid].nombre;
+      porra.tipo = fichas[porra.uid].tipo;
+    }
+  }
+
   // Porras del próximo partido
   const lista = document.getElementById("lista-porras");
   if (!proximo) {
@@ -342,9 +397,28 @@ async function pintarTodo() {
       : "<li>Todavía nadie ha hecho su porra. ¡Sé el primero!</li>";
   }
 
+  // Si el admin reinició la clasificación, solo cuentan los partidos jugados después.
+  let reinicio = null;
+  try {
+    const ajustes = await getDoc(doc(db, "ajustes", "porra"));
+    if (ajustes.exists()) reinicio = new Date(ajustes.data().reinicio);
+  } catch (error) {
+    console.warn("Sin permiso para leer ajustes: falta su regla en Firebase.", error);
+  }
+  document.getElementById("aviso-reinicio").textContent = reinicio
+    ? `Clasificación reiniciada el ${reinicio.toLocaleDateString("es-ES", { day: "numeric", month: "long" })}.`
+    : "";
+  const fechas = {};
+  for (const jornada of datos.jornadas) {
+    for (const partido of jornada.partidos) {
+      fechas[idPartido(jornada.jornada, partido)] = new Date(partido.fechaHora);
+    }
+  }
+
   // Clasificación: los puntos no se guardan, se calculan cada vez.
   const tabla = {};
   for (const porra of porras) {
+    if (reinicio && fechas[porra.partido] && fechas[porra.partido] < reinicio) continue;
     const resultado = resultados[porra.partido];
     if (!resultado || resultado.golesLocal === undefined) continue;
     const fila = tabla[porra.uid] ?? (tabla[porra.uid] = { tipo: porra.tipo, nombre: porra.nombre, pj: 0, exactos: 0, puntos: 0 });

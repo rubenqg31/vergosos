@@ -14,6 +14,14 @@ debajo de tu bloque de "resultados" (ese no lo toques, lleva tu UID).
         && (request.resource.data.tipo == "fan"
             || (request.resource.data.tipo == "jugador"
                 && getAfter(/databases/$(database)/documents/huecos/$(request.resource.data.nombre)).data.uid == uid));
+      // Los fans pueden cambiarse el nombre (los jugadores no).
+      allow update: if request.auth != null && request.auth.uid == uid
+        && resource.data.tipo == "fan"
+        && request.resource.data.tipo == "fan"
+        && request.resource.data.keys().hasOnly(["tipo", "nombre"])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 25;
     }
 
     // Huecos de jugador: cada nombre solo lo puede coger una cuenta.
@@ -39,4 +47,10 @@ debajo de tu bloque de "resultados" (ese no lo toques, lleva tu UID).
         && !exists(/databases/$(database)/documents/resultados/$(request.resource.data.partido));
       // Solo tú (el admin) puedes borrar porras. Pon tu UID, el mismo que en "resultados".
       allow delete: if request.auth != null && request.auth.uid == "TU_UID";
+    }
+
+    // Ajustes de la porra (fecha de reinicio de la clasificación): todos leen, solo tú escribes.
+    match /ajustes/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == "TU_UID";
     }
