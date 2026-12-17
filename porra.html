@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
   <title>La Porra · Vergosos C.F.</title>
-  <link rel="stylesheet" href="css/estilos.css?v=5">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
   <link rel="icon" href="img/escudo.png">
 </head>
 <body>
@@ -25,6 +25,12 @@
       <p id="estado-sesion">Comprobando...</p>
       <button id="boton-entrar" hidden>Entrar con Google</button>
       <button id="boton-salir" hidden>Salir</button>
+      <!-- Solo para fans: cambiar el nombre -->
+      <div id="zona-nombre" class="fila-fan" hidden>
+        <input type="text" id="nuevo-nombre" maxlength="25" placeholder="Tu nombre">
+        <button id="boton-nombre">✏️ Cambiar nombre</button>
+      </div>
+      <p id="mensaje-nombre"></p>
     </section>
 
     <!-- La primera vez: ¿quién eres? -->
@@ -85,9 +91,15 @@
       </div>
       <p class="ayuda">PJ = porras con resultado · 🎯 = resultados exactos<br>
         Puntos: exacto 5 · solo ganador o empate 2 · cada gol acertado 2 · cada asistencia acertada 1</p>
+      <p id="aviso-reinicio" class="ayuda"></p>
+      <!-- Solo lo ve el admin -->
+      <div id="zona-reinicio" hidden>
+        <button id="boton-reiniciar">🔄 Reiniciar clasificación</button>
+        <p id="mensaje-reinicio"></p>
+      </div>
     </section>
   </main>
 
-  <script type="module" src="js/porra.js?v=6"></script>
+  <script type="module" src="js/porra.js?v=7"></script>
 </body>
 </html>
